@@ -12,7 +12,8 @@ class OCREngine:
     """发票文字提取引擎"""
 
     # 项目目录作为临时文件目录（tesseract在/tmp有权限问题）
-    TEMP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    # __file__ = ocr_engine.py, parent = invoice_processor, grandparent = project root
+    TEMP_DIR = os.path.dirname(os.path.abspath(__file__))
 
     def __init__(self, tesseract_cmd: Optional[str] = None):
         """初始化 OCR 引擎
@@ -45,6 +46,12 @@ class OCREngine:
             [self.tesseract_cmd, temp_path, "stdout", "-l", "chi_sim+eng", "--psm", "6"],
             capture_output=True,
         )
+
+        # 清理临时文件
+        try:
+            os.remove(temp_path)
+        except OSError:
+            pass
 
         # 处理输出编码
         if result.stdout:
