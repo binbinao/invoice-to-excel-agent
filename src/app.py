@@ -84,6 +84,7 @@ uploaded_files = st.file_uploader(
 # 处理按钮
 if st.button("🚀 开始处理", disabled=not uploaded_files):
     results = []
+    errors = []
     progress_bar = st.progress(0)
 
     for i, file in enumerate(uploaded_files):
@@ -95,11 +96,16 @@ if st.button("🚀 开始处理", disabled=not uploaded_files):
             )
             results.append(result)
         except Exception as e:
+            errors.append((file.name, str(e)))
             st.error(f"处理 {file.name} 失败: {e}")
 
         progress_bar.progress((i + 1) / len(uploaded_files))
 
     st.session_state.results = results
+
+    # 显示处理统计
+    if results or errors:
+        st.success(f"处理完成：成功 {len(results)} 个，失败 {len(errors)} 个")
 
 # 显示结果
 if st.session_state.results:
